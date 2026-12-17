@@ -216,7 +216,7 @@ else:
         "Ask ConstructIQ about your construction project..."
     )
 
-    if question:
+        if question:
 
         st.session_state.messages.append({
             "role": "user",
@@ -226,8 +226,8 @@ else:
         with st.chat_message("user"):
             st.markdown(question)
 
-               # Activity identification
-                activity_info = "No specific activity identified."
+        # Activity identification
+        activity_info = "No specific activity identified."
 
         question_lower = question.lower()
 
@@ -259,7 +259,6 @@ else:
 
                 if match:
                     activity_info = get_activity_details(match.group(1))
-        near_critical_activities = data[
             data["RISK_CATEGORY"] == "Near Critical"
         ]["TASK_NAME"].tolist()
 
