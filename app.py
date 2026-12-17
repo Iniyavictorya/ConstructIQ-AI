@@ -1,4 +1,3 @@
-
 import streamlit as st
 import pandas as pd
 import networkx as nx
@@ -154,6 +153,8 @@ def get_activity_details(search_value):
     Predecessors with dependency details: {predecessor_details}
     Successors with dependency details: {successor_details}
     """
+
+
 def get_all_downstream_activities(search_value):
 
     details = get_activity_details(search_value)
@@ -190,6 +191,7 @@ def get_all_downstream_activities(search_value):
 
     return "\n".join(result)
 
+
 # AI Chatbot
 st.divider()
 
@@ -215,6 +217,7 @@ else:
     question = st.chat_input(
         "Ask ConstructIQ about your construction project..."
     )
+
     if question:
 
         st.session_state.messages.append({
@@ -258,34 +261,14 @@ else:
 
                 if match:
                     activity_info = get_activity_details(match.group(1))
+
+        near_critical_activities = data[
             data["RISK_CATEGORY"] == "Near Critical"
         ]["TASK_NAME"].tolist()
 
         critical_activities = data[
             data["RISK_CATEGORY"] == "Critical"
         ]["TASK_NAME"].tolist()
-                near_critical_activities = data[
-            data["RISK_CATEGORY"] == "Near Critical"
-        ]["TASK_NAME"].tolist()
-
-        critical_activities = data[
-            data["RISK_CATEGORY"] == "Critical"
-        ]["TASK_NAME"].tolist()
-
-        duration_data = data.copy()
-        duration_data["DURATION"] = pd.to_numeric(
-            duration_data["DURATION"], errors="coerce"
-        )
-
-        valid_durations = duration_data.dropna(subset=["DURATION"])
-
-        longest_activity = valid_durations.loc[
-            valid_durations["DURATION"].idxmax()
-        ]
-
-        shortest_activity = valid_durations.loc[
-            valid_durations["DURATION"].idxmin()
-        ]
 
         duration_data = data.copy()
         duration_data["DURATION"] = pd.to_numeric(
@@ -311,14 +294,13 @@ else:
         Critical activities: {critical}
         Near-critical activities: {near_critical}
         Near-critical activity names: {near_critical_activities}
-Critical activity names: {critical_activities}
-        Longest duration activity: {longest_activity['TASK_NAME']} - {longest_activity['DURATION']} days
-        Shortest duration activity: {shortest_activity['TASK_NAME']} - {shortest_activity['DURATION']} days
-        Near-critical activity names: {near_critical_activities}
         Critical activity names: {critical_activities}
         Negative-float activities: {negative}
         Non-critical activities:
         {(data["RISK_CATEGORY"] == "Non-Critical").sum()}
+
+        Longest duration activity: {longest_activity['TASK_NAME']} - {longest_activity['DURATION']} days
+        Shortest duration activity: {shortest_activity['TASK_NAME']} - {shortest_activity['DURATION']} days
 
         Activity information retrieved from the knowledge graph:
         {activity_info}
