@@ -241,7 +241,7 @@ else:
 
         if activity_info == "No specific activity identified.":
                     if "downstream" in question_lower:
-            match = re.search(
+                        match = re.search(
                 r"(?:of|for)\s+(.+?)(?:\?|$)",
                 question_lower
             )
