@@ -266,6 +266,28 @@ else:
         critical_activities = data[
             data["RISK_CATEGORY"] == "Critical"
         ]["TASK_NAME"].tolist()
+                near_critical_activities = data[
+            data["RISK_CATEGORY"] == "Near Critical"
+        ]["TASK_NAME"].tolist()
+
+        critical_activities = data[
+            data["RISK_CATEGORY"] == "Critical"
+        ]["TASK_NAME"].tolist()
+
+        duration_data = data.copy()
+        duration_data["DURATION"] = pd.to_numeric(
+            duration_data["DURATION"], errors="coerce"
+        )
+
+        valid_durations = duration_data.dropna(subset=["DURATION"])
+
+        longest_activity = valid_durations.loc[
+            valid_durations["DURATION"].idxmax()
+        ]
+
+        shortest_activity = valid_durations.loc[
+            valid_durations["DURATION"].idxmin()
+        ]
 
         duration_data = data.copy()
         duration_data["DURATION"] = pd.to_numeric(
