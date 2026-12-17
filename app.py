@@ -154,6 +154,42 @@ def get_activity_details(search_value):
     Predecessors with dependency details: {predecessor_details}
     Successors with dependency details: {successor_details}
     """
+    def get_all_downstream_activities(search_value):
+
+    details = get_activity_details(search_value)
+
+    if details == "No matching activity found.":
+        return details
+
+    search_value = str(search_value).strip()
+
+    if search_value.isdigit():
+        node_id = int(search_value)
+    else:
+        matches = data[
+            data["TASK_NAME"].astype(str).str.contains(
+                search_value, case=False, na=False
+            )
+        ]
+
+        if matches.empty:
+            return "No matching activity found."
+
+        node_id = int(matches.iloc[0]["SLNO"])
+
+    downstream = nx.descendants(G, node_id)
+
+    result = []
+
+    for node in sorted(downstream):
+        row = data[data["SLNO"] == node].iloc[0]
+
+        result.append(
+            f"{row['TASK_NAME']} (SLNO: {node})"
+        )
+
+    return "\n".join(result)
+
 # AI Chatbot
 st.divider()
 
