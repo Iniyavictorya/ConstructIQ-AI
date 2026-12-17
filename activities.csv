@@ -1,8 +1,8 @@
-SLNO,TASK_CODE,TASK_NAME,DURATION,START_DATE,FINISH_DATE,TOTAL_FLOAT,Schedule_Tag
-1,A001,Site Preparation,10,2026-01-01,2026-01-10,0,Critical
-2,A002,Foundation Work,15,2026-01-11,2026-01-25,0,Critical
-3,A003,Material Procurement,12,2026-01-05,2026-01-16,5,Near Critical
-4,A004,Structural Work,20,2026-01-26,2026-02-14,0,Critical
-5,A005,Electrical Installation,10,2026-02-15,2026-02-24,3,Near Critical
-6,A006,Painting Work,8,2026-02-25,2026-03-04,6,Non-Critical
-7,A007,Final Inspection,5,2026-03-05,2026-03-09,0,Critical
+SLNO,TASK_CODE,TASK_NAME,DURATION,START_DATE,FINISH_DATE,TOTAL_FLOAT,Schedule_Tag,RISK_CATEGORY
+1,A001,Site Preparation,10,2026-01-01,2026-01-10,0,Critical,Critical
+2,A002,Foundation Work,15,2026-01-11,2026-01-25,0,Critical,Critical
+3,A003,Material Procurement,12,2026-01-05,2026-01-16,5,Near Critical,Near Critical
+4,A004,Structural Work,20,2026-01-26,2026-02-14,0,Critical,Critical
+5,A005,Electrical Installation,10,2026-02-15,2026-02-24,3,Near Critical,Near Critical
+6,A006,Painting Work,8,2026-02-25,2026-03-04,6,Non-Critical,Non-Critical
+7,A007,Final Inspection,5,2026-03-05,2026-03-09,0,Critical,Critical
