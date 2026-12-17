@@ -240,6 +240,16 @@ else:
                 break
 
         if activity_info == "No specific activity identified.":
+                    if "downstream" in question_lower:
+            match = re.search(
+                r"(?:of|for)\s+(.+?)(?:\?|$)",
+                question_lower
+            )
+
+            if match:
+                activity_info = get_all_downstream_activities(
+                    match.group(1).strip()
+                )
             match = re.search(
                 r"\b(?:activity|slno)\s+(\d+)\b",
                 question_lower
