@@ -227,21 +227,13 @@ else:
             st.markdown(question)
 
                # Activity identification
-        activity_info = "No specific activity identified."
+                activity_info = "No specific activity identified."
 
         question_lower = question.lower()
 
-        task_names = data["TASK_NAME"].dropna().astype(str).tolist()
-        task_names = sorted(task_names, key=len, reverse=True)
-
-        for task_name in task_names:
-            if task_name.lower() in question_lower:
-                activity_info = get_activity_details(task_name)
-                break
-
-        if activity_info == "No specific activity identified.":
-                    if "downstream" in question_lower:
-                        match = re.search(
+        # Check for downstream activity queries first
+        if "downstream" in question_lower:
+            match = re.search(
                 r"(?:of|for)\s+(.+?)(?:\?|$)",
                 question_lower
             )
@@ -250,15 +242,25 @@ else:
                 activity_info = get_all_downstream_activities(
                     match.group(1).strip()
                 )
-            match = re.search(
-                r"\b(?:activity|slno)\s+(\d+)\b",
-                question_lower
-            )
 
-            if match:
-                activity_info = get_activity_details(match.group(1))
+        # Identify specific activity
+        else:
+            task_names = data["TASK_NAME"].dropna().astype(str).tolist()
+            task_names = sorted(task_names, key=len, reverse=True)
 
-        near_critical_activities = data[
+            for task_name in task_names:
+                if task_name.lower() in question_lower:
+                    activity_info = get_activity_details(task_name)
+                    break
+
+            if activity_info == "No specific activity identified.":
+                match = re.search(
+                    r"\b(?:activity|slno)\s+(\d+)\b",
+                    question_lower
+                )
+
+                if match:
+                    activity_info = get_activity_details(match.group(1))
             data["RISK_CATEGORY"] == "Near Critical"
         ]["TASK_NAME"].tolist()
 
