@@ -219,7 +219,7 @@ else:
         critical_activities = data[
             data["RISK_CATEGORY"] == "Critical"
         ]["TASK_NAME"].tolist()
-                duration_data = data.copy()
+        duration_data = data.copy()
         duration_data["DURATION"] = pd.to_numeric(
             duration_data["DURATION"], errors="coerce"
         )
