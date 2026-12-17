@@ -174,14 +174,14 @@ else:
 
         # Activity identification and retrieval
 
-activity_info = "No specific activity identified."
+        activity_info = "No specific activity identified."
 
-question_lower = question.lower()
+        question_lower = question.lower()
 
 # Identify activity by name
-task_names = data["TASK_NAME"].dropna().astype(str).tolist()
+        task_names = data["TASK_NAME"].dropna().astype(str).tolist()
 
-task_names = sorted(task_names, key=len, reverse=True)
+        task_names = sorted(task_names, key=len, reverse=True)
 
 for task_name in task_names:
     if task_name.lower() in question_lower:
