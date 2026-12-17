@@ -227,11 +227,10 @@ else:
             st.markdown(question)
 
                # Activity identification
-        activity_info = "No specific activity identified."
+                activity_info = "No specific activity identified."
 
         question_lower = question.lower()
 
-        # Check for downstream activity queries first
         if "downstream" in question_lower:
             match = re.search(
                 r"(?:of|for)\s+(.+?)(?:\?|$)",
@@ -243,7 +242,6 @@ else:
                     match.group(1).strip()
                 )
 
-        # Identify specific activity
         else:
             task_names = data["TASK_NAME"].dropna().astype(str).tolist()
             task_names = sorted(task_names, key=len, reverse=True)
@@ -259,9 +257,8 @@ else:
                     question_lower
                 )
 
-                                if match:
+                if match:
                     activity_info = get_activity_details(match.group(1))
-
         near_critical_activities = data[
             data["RISK_CATEGORY"] == "Near Critical"
         ]["TASK_NAME"].tolist()
