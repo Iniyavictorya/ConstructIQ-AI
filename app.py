@@ -126,7 +126,7 @@ def get_activity_details(search_value):
 
     return f"""
     SLNO: {node_id}
-    Task ID: {row['TASK_ID']}
+    Task Code: {row.get('TASK_CODE', 'Not available')}
     Task Name: {row['TASK_NAME']}
     Duration: {row['DURATION']}
     Start Date: {row['START_DATE']}
