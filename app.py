@@ -203,7 +203,7 @@ else:
                 activity_info = get_activity_details(task_name)
                 break
 
-        if activity_info == "No specific activity identified.":
+                if activity_info == "No specific activity identified.":
 
             match = re.search(
                 r"\b(?:activity|slno)\s+(\d+)\b",
@@ -212,7 +212,8 @@ else:
 
             if match:
                 activity_info = get_activity_details(match.group(1))
-                        near_critical_activities = data[
+
+        near_critical_activities = data[
             data["RISK_CATEGORY"] == "Near Critical"
         ]["TASK_NAME"].tolist()
 
@@ -228,6 +229,8 @@ else:
         Total dependencies: {G.number_of_edges()}
         Critical activities: {critical}
         Near-critical activities: {near_critical}
+        Near-critical activity names: {near_critical_activities}
+Critical activity names: {critical_activities}
         Near-critical activity names: {near_critical_activities}
         Critical activity names: {critical_activities}
         Negative-float activities: {negative}
