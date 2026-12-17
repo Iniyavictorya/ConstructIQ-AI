@@ -172,14 +172,32 @@ else:
         with st.chat_message("user"):
             st.markdown(question)
 
-        activity_info = "No specific activity identified."
+        # Activity identification and retrieval
 
-        match = re.search(
-            r"\bactivity\s+(\d+)\b",
-            question.lower()
-        )
+activity_info = "No specific activity identified."
 
-        if match:
+question_lower = question.lower()
+
+# Identify activity by name
+task_names = data["TASK_NAME"].dropna().astype(str).tolist()
+
+task_names = sorted(task_names, key=len, reverse=True)
+
+for task_name in task_names:
+    if task_name.lower() in question_lower:
+        activity_info = get_activity_details(task_name)
+        break
+
+# Identify activity by SLNO if name is not found
+if activity_info == "No specific activity identified.":
+
+    match = re.search(
+        r"\b(?:activity|slno)\s+(\d+)\b",
+        question_lower
+    )
+
+    if match:
+        activity_info = get_activity_details(match.group(1))
             activity_info = get_activity_details(match.group(1))
 
         project_context = f"""
