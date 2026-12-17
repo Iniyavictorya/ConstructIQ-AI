@@ -259,14 +259,17 @@ else:
                     question_lower
                 )
 
-                if match:
+                                if match:
                     activity_info = get_activity_details(match.group(1))
+
+        near_critical_activities = data[
             data["RISK_CATEGORY"] == "Near Critical"
         ]["TASK_NAME"].tolist()
 
         critical_activities = data[
             data["RISK_CATEGORY"] == "Critical"
         ]["TASK_NAME"].tolist()
+
         duration_data = data.copy()
         duration_data["DURATION"] = pd.to_numeric(
             duration_data["DURATION"], errors="coerce"
