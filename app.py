@@ -161,8 +161,7 @@ else:
     question = st.chat_input(
         "Ask ConstructIQ about your construction project..."
     )
-
-    if question:
+        if question:
 
         st.session_state.messages.append({
             "role": "user",
@@ -173,34 +172,27 @@ else:
             st.markdown(question)
 
         # Activity identification and retrieval
-
         activity_info = "No specific activity identified."
 
         question_lower = question.lower()
 
-# Identify activity by name
         task_names = data["TASK_NAME"].dropna().astype(str).tolist()
-
         task_names = sorted(task_names, key=len, reverse=True)
 
-for task_name in task_names:
-    if task_name.lower() in question_lower:
-        activity_info = get_activity_details(task_name)
-        break
+        for task_name in task_names:
+            if task_name.lower() in question_lower:
+                activity_info = get_activity_details(task_name)
+                break
 
-# Identify activity by SLNO if name is not found
-if activity_info == "No specific activity identified.":
+        if activity_info == "No specific activity identified.":
+            match = re.search(
+                r"\b(?:activity|slno)\s+(\d+)\b",
+                question_lower
+            )
 
-    match = re.search(
-        r"\b(?:activity|slno)\s+(\d+)\b",
-        question_lower
-    )
-
-    if match:
-        activity_info = get_activity_details(match.group(1))
-            activity_info = get_activity_details(match.group(1))
-
-        project_context = f"""
+            if match:
+                activity_info = get_activity_details(match.group(1))
+    
         You are ConstructIQ, an AI-powered construction assistant.
 
         Project ID: LE23M660
