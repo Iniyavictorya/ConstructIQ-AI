@@ -124,6 +124,24 @@ def get_activity_details(search_value):
     predecessors = list(G.predecessors(node_id))
     successors = list(G.successors(node_id))
 
+       predecessor_details = [
+        {
+            "Activity": G.nodes[p]["name"],
+            "Relationship": G.edges[p, node_id].get("relationship", "Unknown"),
+            "Lag": G.edges[p, node_id].get("lag", 0)
+        }
+        for p in predecessors
+    ]
+
+    successor_details = [
+        {
+            "Activity": G.nodes[s]["name"],
+            "Relationship": G.edges[node_id, s].get("relationship", "Unknown"),
+            "Lag": G.edges[node_id, s].get("lag", 0)
+        }
+        for s in successors
+    ]
+
     return f"""
     SLNO: {node_id}
     Task Code: {row.get('TASK_CODE', 'Not available')}
@@ -133,10 +151,9 @@ def get_activity_details(search_value):
     Finish Date: {row['FINISH_DATE']}
     Total Float: {row['TOTAL_FLOAT']}
     Risk Category: {row['RISK_CATEGORY']}
-    Predecessors: {[G.nodes[p]['name'] for p in predecessors]}
-    Successors: {[G.nodes[s]['name'] for s in successors]}
+    Predecessors with dependency details: {predecessor_details}
+    Successors with dependency details: {successor_details}
     """
-
 # AI Chatbot
 st.divider()
 
