@@ -154,7 +154,7 @@ def get_activity_details(search_value):
     Predecessors with dependency details: {predecessor_details}
     Successors with dependency details: {successor_details}
     """
-    def get_all_downstream_activities(search_value):
+def get_all_downstream_activities(search_value):
 
     details = get_activity_details(search_value)
 
