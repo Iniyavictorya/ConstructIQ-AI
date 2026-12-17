@@ -37,6 +37,11 @@ for _, row in edges.iterrows():
 # Gemini connection
 api_key = os.getenv("GEMINI_API_KEY")
 
+try:
+    api_key = st.secrets.get("GEMINI_API_KEY", api_key)
+except Exception:
+    pass
+
 if api_key:
     client = genai.Client(api_key=api_key)
 else:
