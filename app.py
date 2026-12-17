@@ -190,7 +190,7 @@ else:
         with st.chat_message("user"):
             st.markdown(question)
 
-        # Activity identification
+               # Activity identification
         activity_info = "No specific activity identified."
 
         question_lower = question.lower()
@@ -203,8 +203,7 @@ else:
                 activity_info = get_activity_details(task_name)
                 break
 
-                if activity_info == "No specific activity identified.":
-
+        if activity_info == "No specific activity identified.":
             match = re.search(
                 r"\b(?:activity|slno)\s+(\d+)\b",
                 question_lower
