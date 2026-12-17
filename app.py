@@ -1,0 +1,226 @@
+
+import streamlit as st
+import pandas as pd
+import networkx as nx
+import os
+import re
+from google import genai
+
+st.set_page_config(
+    page_title="ConstructIQ",
+    page_icon="🏗️",
+    layout="wide"
+)
+
+# Load data
+data = pd.read_csv("activities.csv")
+edges = pd.read_csv("dependencies.csv")
+
+G = nx.DiGraph()
+
+for _, row in data.iterrows():
+    G.add_node(
+        int(row["SLNO"]),
+        name=row["TASK_NAME"],
+        risk=row["RISK_CATEGORY"],
+        total_float=row["TOTAL_FLOAT"]
+    )
+
+for _, row in edges.iterrows():
+    G.add_edge(
+        int(row["Source"]),
+        int(row["Target"]),
+        relationship=row["Relationship"],
+        lag=row["Lag"]
+    )
+
+# Gemini connection
+api_key = os.getenv("GEMINI_API_KEY")
+
+if api_key:
+    client = genai.Client(api_key=api_key)
+else:
+    client = None
+
+# Project metrics
+total = len(data)
+critical = (data["RISK_CATEGORY"] == "Critical").sum()
+negative = (data["RISK_CATEGORY"] == "Negative Float").sum()
+near_critical = (data["RISK_CATEGORY"] == "Near Critical").sum()
+
+st.title("🏗️ ConstructIQ")
+st.subheader("AI-Powered Construction Intelligence Assistant")
+
+st.write(
+    "Explore construction activities, understand schedule risks, "
+    "and analyse dependencies using an interactive knowledge graph."
+)
+
+st.sidebar.title("Project Information")
+st.sidebar.write("Project ID: LE23M660")
+st.sidebar.write("Project: Construction Schedule Analysis")
+
+# Dashboard
+st.header("Project Overview")
+
+c1, c2, c3, c4 = st.columns(4)
+
+c1.metric("Total Activities", total)
+c2.metric("Dependencies", G.number_of_edges())
+c3.metric("Critical Activities", critical)
+c4.metric("Negative Float", negative)
+
+# Risk chart
+st.header("Schedule Risk Overview")
+
+st.bar_chart(data["RISK_CATEGORY"].value_counts())
+
+# Activity explorer
+st.header("Activity Explorer")
+
+search = st.text_input("Search activity by name")
+
+if search:
+    results = data[
+        data["TASK_NAME"].astype(str).str.contains(
+            search, case=False, na=False
+        )
+    ]
+    st.dataframe(results, use_container_width=True)
+
+# Knowledge graph
+st.header("Knowledge Graph")
+
+st.write("Total Nodes:", G.number_of_nodes())
+st.write("Total Edges:", G.number_of_edges())
+
+# Activity retrieval
+def get_activity_details(search_value):
+
+    search_value = str(search_value).strip()
+
+    if search_value.isdigit() and int(search_value) in G.nodes:
+        node_id = int(search_value)
+        row = data[data["SLNO"] == node_id].iloc[0]
+
+    else:
+        matches = data[
+            data["TASK_NAME"].astype(str).str.contains(
+                search_value, case=False, na=False
+            )
+        ]
+
+        if matches.empty:
+            return "No matching activity found."
+
+        row = matches.iloc[0]
+        node_id = int(row["SLNO"])
+
+    predecessors = list(G.predecessors(node_id))
+    successors = list(G.successors(node_id))
+
+    return f"""
+    SLNO: {node_id}
+    Task ID: {row['TASK_ID']}
+    Task Name: {row['TASK_NAME']}
+    Duration: {row['DURATION']}
+    Start Date: {row['START_DATE']}
+    Finish Date: {row['FINISH_DATE']}
+    Total Float: {row['TOTAL_FLOAT']}
+    Risk Category: {row['RISK_CATEGORY']}
+    Predecessors: {[G.nodes[p]['name'] for p in predecessors]}
+    Successors: {[G.nodes[s]['name'] for s in successors]}
+    """
+
+# AI Chatbot
+st.divider()
+
+st.header("🤖 ConstructIQ AI Assistant")
+
+st.write(
+    "Ask questions about construction activities, "
+    "dependencies, schedule risks and project information."
+)
+
+if client is None:
+    st.error("Gemini API key is not configured.")
+else:
+
+    if "messages" not in st.session_state:
+        st.session_state.messages = []
+
+    for message in st.session_state.messages:
+        with st.chat_message(message["role"]):
+            st.markdown(message["content"])
+
+    question = st.chat_input(
+        "Ask ConstructIQ about your construction project..."
+    )
+
+    if question:
+
+        st.session_state.messages.append({
+            "role": "user",
+            "content": question
+        })
+
+        with st.chat_message("user"):
+            st.markdown(question)
+
+        activity_info = "No specific activity identified."
+
+        match = re.search(
+            r"\bactivity\s+(\d+)\b",
+            question.lower()
+        )
+
+        if match:
+            activity_info = get_activity_details(match.group(1))
+
+        project_context = f"""
+        You are ConstructIQ, an AI-powered construction assistant.
+
+        Project ID: LE23M660
+        Total activities: {total}
+        Total dependencies: {G.number_of_edges()}
+        Critical activities: {critical}
+        Near-critical activities: {near_critical}
+        Negative-float activities: {negative}
+        Non-critical activities:
+        {(data["RISK_CATEGORY"] == "Non-Critical").sum()}
+
+        Activity information retrieved from the knowledge graph:
+        {activity_info}
+
+        Answer using the supplied project information.
+        Do not invent project facts.
+        If information is unavailable, say so.
+
+        Important:
+        Dependency-based downstream activities indicate potential
+        exposure, not confirmed delays or a recalculated completion date.
+        """
+
+        with st.chat_message("assistant"):
+
+            with st.spinner("ConstructIQ is analysing your question..."):
+
+                try:
+                    response = client.models.generate_content(
+                        model="gemini-3.5-flash-lite",
+                        contents=project_context + "\nQuestion: " + question
+                    )
+
+                    answer = response.text
+
+                except Exception as e:
+                    answer = f"Unable to generate response: {e}"
+
+                st.markdown(answer)
+
+        st.session_state.messages.append({
+            "role": "assistant",
+            "content": answer
+        })
+
+st.success("ConstructIQ Dashboard Loaded Successfully!")
