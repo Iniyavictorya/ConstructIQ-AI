@@ -219,6 +219,20 @@ else:
         critical_activities = data[
             data["RISK_CATEGORY"] == "Critical"
         ]["TASK_NAME"].tolist()
+                duration_data = data.copy()
+        duration_data["DURATION"] = pd.to_numeric(
+            duration_data["DURATION"], errors="coerce"
+        )
+
+        valid_durations = duration_data.dropna(subset=["DURATION"])
+
+        longest_activity = valid_durations.loc[
+            valid_durations["DURATION"].idxmax()
+        ]
+
+        shortest_activity = valid_durations.loc[
+            valid_durations["DURATION"].idxmin()
+        ]
 
         project_context = f"""
         You are ConstructIQ, an AI-powered construction assistant.
@@ -230,6 +244,8 @@ else:
         Near-critical activities: {near_critical}
         Near-critical activity names: {near_critical_activities}
 Critical activity names: {critical_activities}
+        Longest duration activity: {longest_activity['TASK_NAME']} - {longest_activity['DURATION']} days
+        Shortest duration activity: {shortest_activity['TASK_NAME']} - {shortest_activity['DURATION']} days
         Near-critical activity names: {near_critical_activities}
         Critical activity names: {critical_activities}
         Negative-float activities: {negative}
