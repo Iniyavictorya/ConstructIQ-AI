@@ -149,6 +149,7 @@ st.write(
 
 if client is None:
     st.error("Gemini API key is not configured.")
+
 else:
 
     if "messages" not in st.session_state:
@@ -161,7 +162,8 @@ else:
     question = st.chat_input(
         "Ask ConstructIQ about your construction project..."
     )
-        if question:
+
+    if question:
 
         st.session_state.messages.append({
             "role": "user",
@@ -171,7 +173,7 @@ else:
         with st.chat_message("user"):
             st.markdown(question)
 
-        # Activity identification and retrieval
+        # Activity identification
         activity_info = "No specific activity identified."
 
         question_lower = question.lower()
@@ -185,6 +187,7 @@ else:
                 break
 
         if activity_info == "No specific activity identified.":
+
             match = re.search(
                 r"\b(?:activity|slno)\s+(\d+)\b",
                 question_lower
@@ -192,7 +195,8 @@ else:
 
             if match:
                 activity_info = get_activity_details(match.group(1))
-    
+
+        project_context = f"""
         You are ConstructIQ, an AI-powered construction assistant.
 
         Project ID: LE23M660
@@ -228,14 +232,12 @@ else:
 
                     answer = response.text
 
+                    st.markdown(answer)
+
+                    st.session_state.messages.append({
+                        "role": "assistant",
+                        "content": answer
+                    })
+
                 except Exception as e:
-                    answer = f"Unable to generate response: {e}"
-
-                st.markdown(answer)
-
-        st.session_state.messages.append({
-            "role": "assistant",
-            "content": answer
-        })
-
-st.success("ConstructIQ Dashboard Loaded Successfully!")
+                    st.error(f"Error: {e}")
