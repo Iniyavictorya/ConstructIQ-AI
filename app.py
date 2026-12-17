@@ -215,8 +215,7 @@ else:
     question = st.chat_input(
         "Ask ConstructIQ about your construction project..."
     )
-
-        if question:
+    if question:
 
         st.session_state.messages.append({
             "role": "user",
