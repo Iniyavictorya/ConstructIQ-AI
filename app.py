@@ -212,6 +212,13 @@ else:
 
             if match:
                 activity_info = get_activity_details(match.group(1))
+                        near_critical_activities = data[
+            data["RISK_CATEGORY"] == "Near Critical"
+        ]["TASK_NAME"].tolist()
+
+        critical_activities = data[
+            data["RISK_CATEGORY"] == "Critical"
+        ]["TASK_NAME"].tolist()
 
         project_context = f"""
         You are ConstructIQ, an AI-powered construction assistant.
@@ -221,6 +228,8 @@ else:
         Total dependencies: {G.number_of_edges()}
         Critical activities: {critical}
         Near-critical activities: {near_critical}
+        Near-critical activity names: {near_critical_activities}
+        Critical activity names: {critical_activities}
         Negative-float activities: {negative}
         Non-critical activities:
         {(data["RISK_CATEGORY"] == "Non-Critical").sum()}
