@@ -227,7 +227,7 @@ else:
             st.markdown(question)
 
                # Activity identification
-                activity_info = "No specific activity identified."
+        activity_info = "No specific activity identified."
 
         question_lower = question.lower()
 
