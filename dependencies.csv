@@ -1,0 +1,8 @@
+Source,Target,Relationship,Lag
+1,2,FS,0
+1,3,FS,0
+2,4,FS,0
+3,4,FS,0
+4,5,FS,0
+5,6,FS,0
+6,7,FS,0
